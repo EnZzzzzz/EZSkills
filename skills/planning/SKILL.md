@@ -1,12 +1,12 @@
 ---
 name: planning
 description: 功能开发流程（文档驱动）：新功能（feature）与重构（refactor）必须文档先行，先写 SPEC + PLAN、评审通过后才动工，含 Phase/Step 拆分规范；执行阶段调用 subagent-driven-development
-whenToUse: 当任务是开发新功能（feature）、做重构（refactor）、或需要把一个大需求拆解为可执行计划时。修 bug、处理 GitHub issue 不要使用本 skill，改用 issue-fix
+whenToUse: 当任务是开发新功能（feature）、做重构（refactor）、或需要把一个大需求拆解为可执行计划时。修 bug、处理 GitHub issue 不要使用本 skill，改用 issue-fix-flow
 ---
 
 # 功能开发流程（文档驱动）
 
-适用于新功能（feature）和重构（refactor）。判断依据：工作的来源是"要做一个新东西/改变结构" → 走本流程；来源是"已有行为有缺陷、有一个待修的 issue" → 走 issue-fix skill。**两个流程不得混用。**
+适用于新功能（feature）和重构（refactor）。判断依据：工作的来源是"要做一个新东西/改变结构" → 走本流程；来源是"已有行为有缺陷、有一个待修的 issue" → 走 issue-fix-flow skill。**两个流程不得混用。**
 
 ## 1. 核心原则
 

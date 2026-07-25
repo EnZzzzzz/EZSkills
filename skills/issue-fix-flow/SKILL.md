@@ -1,7 +1,7 @@
 ---
-name: issue-fix
-description: Issue 处理流程（TDD）：修 bug、处理 GitHub issue 的完整流程——从 main 开 fix 分支、先写失败测试、最小修复、验收后合并；不写 SPEC/PLAN 文档
-whenToUse: 当任务是修复 bug、处理一个已有的 GitHub issue 时。开发新功能（feature）或重构（refactor）不要使用本 skill，改用 planning
+name: issue-fix-flow
+description: Issue 修复的流程管理：修 bug、处理 GitHub issue 的完整生命周期编排——从 main 开 fix 分支、修复/验收角色分离、TDD 步骤、验收后合并；不写 SPEC/PLAN 文档。只定义"修复工作怎么组织流转"，不定义调试与测试的具体方法（分别委托 systematic-debugging 与 test-driven-development）
+whenToUse: 当任务是修复 bug、处理一个已有的 GitHub issue，需要组织整个修复过程（分支、角色、步骤、合并）时。开发新功能（feature）或重构（refactor）不要使用本 skill，改用 planning；"怎么定位根因"是方法问题，不在本 skill 职责内，用 systematic-debugging
 ---
 
 # Issue 处理流程
