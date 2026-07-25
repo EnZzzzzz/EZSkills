@@ -26,10 +26,13 @@
 
 ## 接入方式
 
-在 `~/.kimi-code/config.toml` 中加入：
+将各 skill 目录软链到 Kimi Code 用户级 skills 目录（本仓库保持单一事实源，改动即时生效）：
 
-```toml
-extra_skill_dirs = ["/Volumes/DataDrive/proj/my/EZSkills/skills"]
+```bash
+mkdir -p ~/.kimi-code/skills
+for d in /Volumes/DataDrive/proj/my/EZSkills/skills/*/; do
+  ln -sfn "$d" ~/.kimi-code/skills/"$(basename "$d")"
+done
 ```
 
 新开 session 后 skill 自动可用，无需同步步骤；修改本仓库中的 skill 后，新 session 直接生效。
