@@ -22,7 +22,7 @@ whenToUse: 当手中已有评审通过的 PLAN.md（planning skill 产出），�
    - `PLAN.md` 的 Step checkbox = **面向人**的进度，验收通过后勾 `done`
    - `ledger.md` = **面向 Agent** 的执行细节：commit 范围、修复轮次、parked findings，是压缩恢复和终审的输入
 4. 通读 PLAN.md 一遍，为每个 Step 建 todo。
-5. **派发前批量冲突扫描**：通读 PLAN，找 Step 之间的矛盾、以及 plan 明确要求但 review 标准会判为缺陷的内容（如"写一个不断言的测试"）。把所有发现**一次性**提给用户裁决，不要执行中每发现一个打断一次。扫描干净就直接开始。
+5. **派发前批量冲突扫描**：通读 PLAN，按三个方向找问题——① Step 之间的矛盾、plan 明确要求但 review 标准会判为缺陷的内容（如"写一个不断言的测试"）；② plan 与代码库现状的冲突（被改/被删导出的全部消费方是否都有迁移 Step 或兼容方案、plan 给出的签名是否够后续 Step 用）；③ plan 依赖的第三方库特性是否有依据（API 存在性、资源获取方式）。把所有发现**一次性**提给用户裁决，不要执行中每发现一个打断一次。扫描干净就直接开始。
 
 ## 模型选择
 
@@ -72,6 +72,7 @@ reviewer 给出两个结论：**spec 合规** 和 **代码质量**，缺一不�
 - **审查包用文件交接**：`git log --oneline BASE..HEAD`、`git diff --stat BASE..HEAD`、`git diff -U10 BASE..HEAD` 重定向到 plan 目录下 `task-<N>-review.md`，把路径给 reviewer。审查包不进你的上下文。BASE 用派发前记录的那个，**绝不用 `HEAD~1`**（多 commit 的 Step 会被静默截断）。
 - **reviewer 三输入**：brief 路径、report 路径、审查包路径，外加约束本 Step 的全局约束（从 SPEC/PLAN 逐字抄精确值和组件间关系）。
 - 不要加开放式指令（"检查所有调用方"）；不要让 reviewer 重跑 implementer 已跑过的测试；**不要预断**——绝不指示 reviewer 忽略某类问题，你觉得是误报就让它提出来，在修复循环里裁决。
+- **测试触达检查**：reviewer 必须确认被改代码落在某个测试的执行路径上。入口装配层（`main.tsx`、Provider、启动脚本）最容易出现"测试全绿但一启动就崩"——改动了这类代码却没补挂载/冒烟测试的，按 spec ❌ 进修复循环。
 - reviewer 可能报 "⚠️ 无法从 diff 验证" 的项：不阻塞 review，但你必须在标 done 前逐条自己核实；确认是真缺口就当 spec ❌ 进修复循环。
 
 模板：`task-reviewer-prompt.md`。
@@ -109,6 +110,8 @@ review 干净（或熔断后所有未解决项都已 park 带 ruling）时：
 - PLAN.md 对应 Step checkbox 勾 `done`，随代码一起 commit
 - 标 todo 完成，进入下一个 Step
 
+**走查/冒烟类 Step 的证据要求**：标 done 前 report 必须含验收证据（命令输出、截图、DevTools 观察记录），不能只凭 implementer 的口头声明勾 checkbox——"页面能打开"这种结论必须真的打开过。
+
 有未修复也未 park 的 Critical/Important 发现时，绝不进入下一个 Step。
 
 ## 终审（全分支 review）
@@ -116,8 +119,9 @@ review 干净（或熔断后所有未解决项都已 park 带 ruling）时：
 全部 Step 完成后：
 
 1. 用 `git merge-base main HEAD` 得 MERGE_BASE，生成全分支审查包（`git log` + `git diff`），派发**最强可用模型**的 reviewer，复用 `task-reviewer-prompt.md` 模板，并把 ledger 里的 deferred minor 和 parked 条目给它分诊（哪些必须合并前修）。
-2. 终审有发现 → 派**一个**修复子 Agent 带完整发现清单（不要每个发现派一个），然后恰好一次 scoped re-review。残留发现按熔断规则裁决。
-3. 终审干净 → 按 planning skill 的归档流程收尾（文档目录移入 `docs/archive/`）。
+2. **运行时冒烟核实**：终审不能只看 diff 和测试。逐个核实 PLAN 各 Phase 完成标准里的运行时冒烟有真实证据（report 中的命令输出/截图）；凡分支改动了应用装配层（入口、Provider、启动脚本、构建配置），亲自做一次启动冒烟（dev 或 build 产物能启动、首屏正常渲染）。冒烟不通过 = 终审不通过，与测试是否全绿无关。
+3. 终审有发现 → 派**一个**修复子 Agent 带完整发现清单（不要每个发现派一个），然后恰好一次 scoped re-review。残留发现按熔断规则裁决。
+4. 终审干净 → 按 planning skill 的归档流程收尾（文档目录移入 `docs/archive/`）。
 
 ## 反自我合理化
 
@@ -129,6 +133,7 @@ review 干净（或熔断后所有未解决项都已 park 带 ruling）时：
 | "这条发现明显是错的，我直接丢掉" | 只在熔断时裁决，且每条 ruling 都是 ledger 条目。禁止静默丢弃 |
 | "修复很小，跳过 re-review" | 没 review 的修复是 regression 的来源。每轮都以 scoped re-review 收尾 |
 | "ledger 记账是开销" | ledger 是唯一能扛过 compaction 的东西。没有它的主 Agent 曾把整串已完成 Step 重派一遍 |
+| "测试全绿，不用真的启动" | 测试可能从未触达被改的装配层代码。"全绿但白屏"真实地发生过——冒烟与测试互相不能替代 |
 
 ---
 
